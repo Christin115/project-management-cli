@@ -1,11 +1,43 @@
 import json
 from pathlib import Path
 from models.user import User
-DB=Path("data/database.json")
-def load():
-    if not DB.exists(): return []
-    data=json.loads(DB.read_text())
-    return [User.from_dict(u) for u in data.get("users",[])]
-def save(users):
-    DB.parent.mkdir(exist_ok=True)
-    DB.write_text(json.dumps({"users":[u.to_dict() for u in users]},indent=2))
+
+
+DATABASE = Path("data/database.json")
+
+
+def load_data():
+    """Load users from the JSON database."""
+
+    if not DATABASE.exists():
+        return []
+
+    try:
+        with open(DATABASE, "r") as file:
+            data = json.load(file)
+            return [User.from_dict(user) for user in data.get("users", [])]
+
+    except json.JSONDecodeError:
+        print("Database is corrupted. Starting with an empty database.")
+        return []
+
+    except Exception as e:
+        print(f"Error loading database: {e}")
+        return []
+
+
+def save_data(users):
+    """Save users to the JSON database."""
+
+    data = {
+        "users": [user.to_dict() for user in users]
+    }
+
+    try:
+        DATABASE.parent.mkdir(exist_ok=True)
+
+        with open(DATABASE, "w") as file:
+            json.dump(data, file, indent=4)
+
+    except Exception as e:
+        print(f"Error saving database: {e}")
